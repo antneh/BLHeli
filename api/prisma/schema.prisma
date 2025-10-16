@@ -1,0 +1,150 @@
+// Optimized Prisma schema for Bingo 75
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["jsonProtocol"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        BigInt   @id @default(autoincrement())
+  tgUserId  BigInt   @unique
+  username  String?
+  balance   BigInt   @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  walletTxs     WalletTx[]
+  roundJoins    RoundPlayer[]
+  claims        WinClaim[]
+  withdrawals   Withdrawal[]
+
+  // Indexes for performance
+  @@index([tgUserId])
+  @@index([username])
+  @@index([createdAt])
+  @@map("User")
+}
+
+model Round {
+  roundNo     BigInt   @id
+  phase       String   @default("LOBBY")
+  lobbyEndsAt DateTime
+  stakeAmount BigInt
+  endedAt     DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  players RoundPlayer[]
+  claims  WinClaim[]
+
+  // Indexes for performance
+  @@index([phase])
+  @@index([lobbyEndsAt])
+  @@index([createdAt])
+  @@map("Round")
+}
+
+model RoundPlayer {
+  id        BigInt   @id @default(autoincrement())
+  roundNo   BigInt
+  userId    BigInt
+  cardId    Int
+  reserved  Boolean  @default(false)
+  committed Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  round Round @relation(fields: [roundNo], references: [roundNo], onDelete: Cascade)
+
+  // Indexes for performance
+  @@index([roundNo])
+  @@index([userId])
+  @@index([cardId])
+  @@index([committed])
+  @@unique([roundNo, cardId])
+  @@map("RoundPlayer")
+}
+
+model WalletTx {
+  id        BigInt   @id @default(autoincrement())
+  userId    BigInt
+  kind      String   // DEPOSIT, WITHDRAW, STAKE_RESERVE, STAKE_REFUND, PRIZE, ADJUST
+  amount    BigInt
+  ref       String?  // Reference for tracking
+  createdAt DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Indexes for performance
+  @@index([userId])
+  @@index([kind])
+  @@index([createdAt])
+  @@index([ref])
+  @@map("WalletTx")
+}
+
+model WinClaim {
+  id        BigInt   @id @default(autoincrement())
+  roundNo   BigInt
+  userId    BigInt
+  kind      String   // LINE, FOUR_CORNERS
+  createdAt DateTime @default(now())
+
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  round Round @relation(fields: [roundNo], references: [roundNo], onDelete: Cascade)
+
+  // Indexes for performance
+  @@index([roundNo])
+  @@index([userId])
+  @@index([kind])
+  @@index([createdAt])
+  @@map("WinClaim")
+}
+
+model Withdrawal {
+  id            String   @id @default(cuid())
+  userId        BigInt
+  amountEtb     Decimal  @db.Decimal(10, 2)
+  method        String
+  account       String?
+  phone         String?
+  name          String?
+  status        String   @default("PENDING") // PENDING, PAID, REJECTED
+  paidAt        DateTime?
+  rejectedAt    DateTime?
+  rejectedReason String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Indexes for performance
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("Withdrawal")
+}
+
+// Performance monitoring table
+model PerformanceLog {
+  id          BigInt   @id @default(autoincrement())
+  metric      String
+  value       Decimal  @db.Decimal(15, 4)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  // Indexes for performance
+  @@index([metric])
+  @@index([createdAt])
+  @@map("PerformanceLog")
+}
