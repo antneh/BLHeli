@@ -1,0 +1,36 @@
+{
+  "name": "bingo75-optimized",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Optimized Bingo 75 Backend with Performance Improvements",
+  "main": "api-optimized.js",
+  "scripts": {
+    "start": "node api-optimized.js",
+    "dev": "node --inspect api-optimized.js",
+    "prod": "NODE_ENV=production node api-optimized.js",
+    "analyze": "node --inspect-brk api-optimized.js",
+    "memory": "node --max-old-space-size=4096 api-optimized.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "node-fetch": "^3.3.2",
+    "@prisma/client": "^5.7.1"
+  },
+  "devDependencies": {
+    "prisma": "^5.7.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "bingo",
+    "gaming",
+    "real-time",
+    "optimized",
+    "performance"
+  ],
+  "author": "Maya Games",
+  "license": "MIT"
+}
