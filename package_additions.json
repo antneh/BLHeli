@@ -1,0 +1,37 @@
+{
+  "name": "bingo-api-performance-optimizations",
+  "description": "Required dependencies for performance optimizations",
+  "dependencies": {
+    "compression": "^1.7.4",
+    "express-rate-limit": "^7.1.5"
+  },
+  "devDependencies": {
+    "@types/compression": "^1.7.5"
+  },
+  "scripts": {
+    "performance:test": "node --expose-gc api/src/server.js",
+    "performance:monitor": "node --inspect api/src/server.js",
+    "loadtest:history": "ab -n 1000 -c 10 'http://localhost:3000/api/history?tg=123456789'",
+    "loadtest:leaderboard": "ab -n 1000 -c 10 http://localhost:3000/api/leaderboard",
+    "loadtest:state": "ab -n 10000 -c 50 http://localhost:3000/api/state"
+  },
+  "optionalDependencies": {
+    "clinic": "^13.0.0",
+    "autocannon": "^7.14.0"
+  },
+  "notes": {
+    "compression": "Reduces response size by 70-90%, saves bandwidth",
+    "express-rate-limit": "Prevents abuse, limits requests per IP",
+    "clinic": "Optional - Advanced Node.js performance profiling",
+    "autocannon": "Optional - HTTP/1.1 benchmarking tool"
+  },
+  "installation": {
+    "required": "npm install compression express-rate-limit",
+    "dev": "npm install --save-dev @types/compression",
+    "optional": "npm install clinic autocannon"
+  },
+  "compatibility": {
+    "node": ">=16.0.0",
+    "npm": ">=7.0.0"
+  }
+}
