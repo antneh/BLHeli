@@ -1,0 +1,53 @@
+{
+  "name": "bingo-api-optimized",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "High-performance Bingo 75 API with optimizations for bundle size, load times, and memory usage",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --max-old-space-size=512 --optimize-for-size src/server.js",
+    "dev": "node --inspect --max-old-space-size=512 src/server.js",
+    "prod": "NODE_ENV=production node --max-old-space-size=256 --optimize-for-size --gc-interval=100 src/server.js",
+    "profile": "node --prof --max-old-space-size=512 src/server.js",
+    "analyze-profile": "node --prof-process isolate-*.log > profile.txt",
+    "benchmark": "node --trace-gc --trace-gc-verbose src/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "lru-cache": "^10.1.0",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "prisma": "^5.7.0",
+    "@types/node": "^20.10.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "bingo",
+    "api",
+    "performance",
+    "optimized",
+    "real-time",
+    "sse"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/bingo-api.git"
+  },
+  "config": {
+    "optimization": {
+      "caching": true,
+      "connectionPooling": true,
+      "memoryManagement": true,
+      "batchProcessing": true
+    }
+  }
+}
